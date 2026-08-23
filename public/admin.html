@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Word Cards</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="app admin-app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <div>
+        <div class="brand-text">Word Cards</div>
+        <div class="brand-sub">Admin · Statistics</div>
+      </div>
+    </div>
+    <div class="user-chip hidden" id="logoutChip">Log out</div>
+  </div>
+
+  <!-- ADMIN KEY GATE -->
+  <div class="screen center" id="gateScreen">
+    <div class="auth-card">
+      <div class="auth-title">Admin access</div>
+      <div class="auth-sub">Enter the admin key to view platform statistics</div>
+      <div class="error-box" id="gateError"></div>
+      <div class="field">
+        <label>Admin key</label>
+        <input type="password" id="adminKeyInput" placeholder="••••••••••••" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="gateSubmitBtn">View statistics</button>
+    </div>
+  </div>
+
+  <!-- STATS SCREEN -->
+  <div class="screen hidden" id="statsScreen">
+    <div class="dash-head">
+      <div class="dash-title">Platform statistics</div>
+      <div class="dash-sub">Live numbers from your database.</div>
+    </div>
+
+    <div class="admin-grid" id="statGrid"></div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-title">New sign-ups — last 30 days</div>
+      <div class="admin-chart" id="signupChart"></div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-title">Recent sign-ups</div>
+      <div class="admin-table" id="recentTable"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const gateScreen = document.getElementById('gateScreen');
+const statsScreen = document.getElementById('statsScreen');
+const adminKeyInput = document.getElementById('adminKeyInput');
+const gateSubmitBtn = document.getElementById('gateSubmitBtn');
+const gateError = document.getElementById('gateError');
+const logoutChip = document.getElementById('logoutChip');
+const statGrid = document.getElementById('statGrid');
+const signupChart = document.getElementById('signupChart');
+const recentTable = document.getElementById('recentTable');
+
+function setError(box, msg) {
+  if (!msg) { box.classList.remove('show'); box.textContent = ''; return; }
+  box.textContent = msg; box.classList.add('show');
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+async function fetchStats(key) {
+  const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': key } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Failed to load statistics');
+  return data;
+}
+
+function renderStats(data) {
+  statGrid.innerHTML = `
+    <div class="admin-stat"><div class="admin-stat-num">${data.totalUsers}</div><div class="admin-stat-lbl">Total users</div></div>
+    <div class="admin-stat mint"><div class="admin-stat-num">${data.activeUsers}</div><div class="admin-stat-lbl">Active (added ≥1 day)</div></div>
+    <div class="admin-stat coral"><div class="admin-stat-num">${data.totalDaysCreated}</div><div class="admin-stat-lbl">Days created</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${data.totalWords}</div><div class="admin-stat-lbl">Words added</div></div>
+  `;
+
+  const max = Math.max(1, ...data.signupsByDay.map(d => d.count));
+  signupChart.innerHTML = data.signupsByDay.map(d => {
+    const h = Math.round((d.count / max) * 100);
+    const day = new Date(d.date).getDate();
+    return `<div class="admin-bar-col" title="${d.date}: ${d.count}">
+      <div class="admin-bar" style="height:${Math.max(h, d.count > 0 ? 6 : 2)}%"></div>
+      <div class="admin-bar-lbl">${day}</div>
+    </div>`;
+  }).join('');
+
+  if (!data.recentUsers.length) {
+    recentTable.innerHTML = `<div class="empty-state">No sign-ups yet.</div>`;
+  } else {
+    recentTable.innerHTML = `
+      <div class="admin-row admin-row-head">
+        <span>Username</span><span>Name</span><span>Days</span><span>Joined</span>
+      </div>
+      ${data.recentUsers.map(u => `
+        <div class="admin-row">
+          <span class="admin-email">${u.username}</span>
+          <span>${u.name || '—'}</span>
+          <span>${u.daysCreated}</span>
+          <span>${fmtDate(u.createdAt)}</span>
+        </div>
+      `).join('')}
+    `;
+  }
+}
+
+async function tryLoad(key) {
+  setError(gateError, '');
+  gateSubmitBtn.disabled = true;
+  gateSubmitBtn.textContent = '...';
+  try {
+    const data = await fetchStats(key);
+    sessionStorage.setItem('adminKey', key);
+    renderStats(data);
+    gateScreen.classList.add('hidden');
+    statsScreen.classList.remove('hidden');
+    logoutChip.classList.remove('hidden');
+  } catch (err) {
+    setError(gateError, err.message);
+    sessionStorage.removeItem('adminKey');
+  } finally {
+    gateSubmitBtn.disabled = false;
+    gateSubmitBtn.textContent = 'View statistics';
+  }
+}
+
+gateSubmitBtn.onclick = () => {
+  const key = adminKeyInput.value.trim();
+  if (!key) { setError(gateError, 'Enter the admin key'); return; }
+  tryLoad(key);
+};
+adminKeyInput.addEventListener('keydown', e => { if (e.key === 'Enter') gateSubmitBtn.click(); });
+
+logoutChip.onclick = () => {
+  sessionStorage.removeItem('adminKey');
+  statsScreen.classList.add('hidden');
+  logoutChip.classList.add('hidden');
+  gateScreen.classList.remove('hidden');
+  adminKeyInput.value = '';
+};
+
+// auto-load if we already have a key from this session
+const saved = sessionStorage.getItem('adminKey');
+if (saved) { adminKeyInput.value = saved; tryLoad(saved); }
+</script>
+
+</body>
+</html>

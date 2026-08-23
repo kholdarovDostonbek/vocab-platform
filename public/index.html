@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Word Cards — IELTS Vocabulary Platform</title>
+<meta name="description" content="Add your own words for each day — AI generates IELTS vocabulary exercises automatically.">
+<meta name="theme-color" content="#0F6E56">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/favicon-180.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar" id="topbar">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <div>
+        <div class="brand-text">Word Cards</div>
+        <div class="brand-sub">AI · IELTS Vocabulary</div>
+      </div>
+    </div>
+    <div class="user-badge hidden" id="userBadge">
+      <div class="user-badge-avatar" id="userBadgeAvatar">?</div>
+      <div class="user-badge-info">
+        <div class="user-badge-name" id="userBadgeName"></div>
+        <a class="user-badge-logout" id="userBadgeLogout">Log out</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div class="screen center" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-title" id="authTitle">Welcome back</div>
+      <div class="auth-sub" id="authSub">Sign in to access your personal word cards</div>
+
+      <div class="error-box" id="authError"></div>
+
+      <div id="authFieldsCred">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="authUsername" placeholder="e.g. dostonbek" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="password-row">
+            <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="pw-toggle" id="authPasswordToggle" aria-label="Show password" tabindex="-1">👁</button>
+          </div>
+        </div>
+        <div class="field hidden" id="authConfirmField">
+          <label>Confirm password</label>
+          <div class="password-row">
+            <input type="password" id="authConfirmPassword" placeholder="••••••••" autocomplete="new-password">
+            <button type="button" class="pw-toggle" id="authConfirmToggle" aria-label="Show password" tabindex="-1">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authFieldsName" class="hidden">
+        <div class="field">
+          <label>Your name</label>
+          <input type="text" id="authNameInput" placeholder="e.g. Dostonbek" autocomplete="given-name" maxlength="40">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="authSubmitBtn">Sign in</button>
+      <div class="switch-line" id="authSwitchRow">
+        <span id="authSwitchText">Don't have an account?</span>
+        <a id="authSwitchLink">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div class="screen hidden" id="dashScreen">
+    <div class="dash-head">
+      <div class="dash-title">Your days</div>
+      <div class="dash-sub">Add your own words for each day — AI generates the exercises automatically.</div>
+    </div>
+    <div class="overall-stats hidden" id="overallStats"></div>
+    <div class="day-list" id="dayList"></div>
+    <div class="add-day-btn" id="addDayBtn">
+      <span class="plus">+</span>
+      <span id="addDayBtnText">Add your words for Day 1</span>
+    </div>
+  </div>
+
+  <!-- DAY MENU SCREEN (4 exercises) -->
+  <div class="screen hidden" id="dayMenuScreen">
+    <div class="back-row"><button class="back-btn" id="dayMenuBackBtn">← Back to days</button></div>
+    <div class="dash-head dash-head-row">
+      <div>
+        <div class="dash-title" id="dayMenuTitle">Day 1</div>
+        <div class="dash-sub">Pick any exercise, in any order.</div>
+      </div>
+      <button class="icon-btn" id="editDayBtn" title="Edit">✎</button>
+    </div>
+    <div class="day-list" id="stageList"></div>
+  </div>
+
+  <!-- EXERCISE SCREEN -->
+  <div class="screen hidden" id="exerciseScreen">
+    <div class="back-row"><button class="back-btn" id="exerciseBackBtn">← Back to exercises</button></div>
+    <div class="progress-row" id="progressRow"></div>
+    <div class="stage-label" id="stageLabel"></div>
+    <div class="card-area" id="cardArea"></div>
+    <div class="action-area" id="actionArea"></div>
+  </div>
+
+</div>
+
+<!-- SCATTERED VOCABULARY BACKDROP (parallax, moves opposite to cursor) -->
+<div class="word-bg" id="wordBg" aria-hidden="true">
+  <span class="floating-word" data-depth="0.042" style="top:48.6%; left:93.3%; --r:-0.4deg; font-size:2.69rem;">clarity</span>
+  <span class="floating-word" data-depth="0.026" style="top:30.6%; left:82.7%; --r:2.4deg; font-size:1.53rem;">practice</span>
+  <span class="floating-word" data-depth="0.031" style="top:22.9%; left:54.9%; --r:-10.3deg; font-size:2.44rem;">succinct</span>
+  <span class="floating-word" data-depth="0.026" style="top:94.2%; left:97.0%; --r:-0.6deg; font-size:1.88rem;">ambiguous</span>
+  <span class="floating-word" data-depth="0.061" style="top:4.7%; left:38.7%; --r:-8.5deg; font-size:1.48rem;">cohesion</span>
+  <span class="floating-word" data-depth="0.072" style="top:21.6%; left:41.0%; --r:-7.1deg; font-size:2.48rem;">listen</span>
+  <span class="floating-word" data-depth="0.055" style="top:67.6%; left:54.6%; --r:-4.8deg; font-size:3.48rem;">explicit</span>
+  <span class="floating-word" data-depth="0.032" style="top:55.3%; left:5.8%; --r:-3.5deg; font-size:1.50rem;">lucid</span>
+  <span class="floating-word" data-depth="0.062" style="top:22.9%; left:84.8%; --r:6.9deg; font-size:2.17rem;">expound</span>
+  <span class="floating-word" data-depth="0.047" style="top:68.2%; left:60.0%; --r:-7.2deg; font-size:1.89rem;">connotation</span>
+  <span class="floating-word" data-depth="0.053" style="top:6.8%; left:8.7%; --r:-7.4deg; font-size:2.57rem;">summarize</span>
+  <span class="floating-word" data-depth="0.024" style="top:76.6%; left:74.7%; --r:11.4deg; font-size:3.18rem;">register</span>
+  <span class="floating-word" data-depth="0.054" style="top:49.8%; left:37.1%; --r:11.6deg; font-size:3.53rem;">precision</span>
+  <span class="floating-word" data-depth="0.027" style="top:9.0%; left:70.5%; --r:8.0deg; font-size:2.50rem;">verbose</span>
+  <span class="floating-word" data-depth="0.055" style="top:83.6%; left:2.2%; --r:-1.6deg; font-size:3.56rem;">candid</span>
+  <span class="floating-word" data-depth="0.025" style="top:20.9%; left:96.9%; --r:5.8deg; font-size:2.70rem;">mastery</span>
+  <span class="floating-word" data-depth="0.056" style="top:36.9%; left:67.0%; --r:-0.8deg; font-size:1.58rem;">band 8</span>
+  <span class="floating-word" data-depth="0.050" style="top:97.0%; left:27.5%; --r:-8.3deg; font-size:3.44rem;">fathom</span>
+  <span class="floating-word" data-depth="0.028" style="top:2.0%; left:19.2%; --r:6.0deg; font-size:1.26rem;">fertile</span>
+  <span class="floating-word" data-depth="0.048" style="top:86.7%; left:76.3%; --r:-6.9deg; font-size:1.36rem;">articulate</span>
+  <span class="floating-word" data-depth="0.061" style="top:54.3%; left:83.8%; --r:-10.5deg; font-size:1.63rem;">lexicon</span>
+  <span class="floating-word" data-depth="0.068" style="top:7.4%; left:97.0%; --r:7.9deg; font-size:2.11rem;">emphasis</span>
+  <span class="floating-word" data-depth="0.053" style="top:97.0%; left:83.4%; --r:6.6deg; font-size:1.22rem;">decipher</span>
+  <span class="floating-word" data-depth="0.023" style="top:80.1%; left:34.9%; --r:-9.1deg; font-size:1.52rem;">IELTS</span>
+  <span class="floating-word" data-depth="0.023" style="top:25.0%; left:60.9%; --r:9.2deg; font-size:2.03rem;">synonym</span>
+  <span class="floating-word" data-depth="0.069" style="top:92.2%; left:1.1%; --r:-11.3deg; font-size:3.06rem;">vivid</span>
+  <span class="floating-word" data-depth="0.035" style="top:80.0%; left:88.5%; --r:-7.2deg; font-size:1.75rem;">vocabulary</span>
+  <span class="floating-word" data-depth="0.068" style="top:75.3%; left:94.5%; --r:0.6deg; font-size:1.84rem;">recall</span>
+  <span class="floating-word" data-depth="0.043" style="top:89.0%; left:21.0%; --r:-1.3deg; font-size:2.22rem;">syntax</span>
+  <span class="floating-word" data-depth="0.037" style="top:34.8%; left:51.9%; --r:-6.9deg; font-size:2.54rem;">cadence</span>
+  <span class="floating-word" data-depth="0.034" style="top:66.2%; left:88.2%; --r:-3.2deg; font-size:2.33rem;">context</span>
+  <span class="floating-word" data-depth="0.029" style="top:30.4%; left:30.5%; --r:9.2deg; font-size:1.28rem;">elaborate</span>
+  <span class="floating-word" data-depth="0.043" style="top:70.7%; left:74.5%; --r:-2.3deg; font-size:2.06rem;">astute</span>
+  <span class="floating-word" data-depth="0.059" style="top:5.0%; left:26.3%; --r:-1.0deg; font-size:2.36rem;">perceptive</span>
+  <span class="floating-word" data-depth="0.071" style="top:70.3%; left:36.6%; --r:-9.3deg; font-size:2.61rem;">fluent</span>
+  <span class="floating-word" data-depth="0.030" style="top:75.6%; left:23.2%; --r:9.7deg; font-size:1.76rem;">subtlety</span>
+  <span class="floating-word" data-depth="0.042" style="top:23.7%; left:9.4%; --r:10.7deg; font-size:1.51rem;">grasp</span>
+  <span class="floating-word" data-depth="0.064" style="top:76.3%; left:16.6%; --r:-5.3deg; font-size:2.63rem;">discern</span>
+  <span class="floating-word" data-depth="0.034" style="top:15.1%; left:14.1%; --r:-9.9deg; font-size:1.28rem;">coherence</span>
+  <span class="floating-word" data-depth="0.075" style="top:30.8%; left:91.9%; --r:-11.7deg; font-size:1.83rem;">fluency</span>
+  <span class="floating-word" data-depth="0.072" style="top:44.1%; left:62.4%; --r:5.0deg; font-size:1.31rem;">tone</span>
+  <span class="floating-word" data-depth="0.049" style="top:12.8%; left:79.8%; --r:3.1deg; font-size:2.31rem;">nuanced</span>
+  <span class="floating-word" data-depth="0.075" style="top:4.2%; left:51.9%; --r:7.3deg; font-size:2.81rem;">concise</span>
+  <span class="floating-word" data-depth="0.034" style="top:70.5%; left:27.8%; --r:0.3deg; font-size:1.63rem;">paradox</span>
+  <span class="floating-word" data-depth="0.069" style="top:37.7%; left:7.2%; --r:1.1deg; font-size:1.35rem;">robust</span>
+  <span class="floating-word" data-depth="0.069" style="top:46.5%; left:13.5%; --r:-7.2deg; font-size:1.21rem;">eloquent</span>
+</div>
+
+<!-- DEVELOPER BADGE (always fixed, same on every screen size — tap to open) -->
+<button class="dev-badge" id="devBadge" aria-expanded="false" aria-label="About the developer">
+  <img class="dev-badge-avatar" src="/img/avatar-centered.png" alt="">
+</button>
+<div class="dev-card" id="devCard">
+  <button class="dev-card-close" id="devCardClose" aria-label="Close">✕</button>
+  <a href="https://portfolio-wheat-nine-am44hbbv5t.vercel.app/"><img class="dev-card-avatar" src="/img/avatar-centered.png" alt="Dostonbek Kholdarov"></a>
+  <div class="dev-card-name">Kholdarov Dostonbek</div>
+  <div class="dev-card-role">Built this platform</div>
+  <div class="dev-card-msg">Say hi and let me know how it's going.</div>
+  <a class="dev-card-link" href="https://t.me/xdrme" target="_blank" rel="noopener">Message on Telegram →</a>
+</div>
+
+<!-- MODAL: EDIT DAY (rename + word list + add words) -->
+<div class="modal-overlay hidden" id="editDayModal">
+  <div class="modal-sheet">
+    <div class="modal-title">Edit this day</div>
+    <div class="modal-sub">Rename the day, edit or remove words, or add new ones.</div>
+
+    <div class="field">
+      <label>Day title</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="editDayTitleInput" placeholder="Day 1">
+        <button class="btn btn-primary" id="saveDayTitleBtn" style="width:auto; white-space:nowrap; padding:0 16px;">Save</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Words (<span id="editWordCount">0</span>)</label>
+      <div class="word-edit-list" id="wordEditList"></div>
+    </div>
+
+    <div class="field">
+      <label>Add more words</label>
+      <textarea id="addMoreWordsInput" rows="3" placeholder="One word per line..."></textarea>
+    </div>
+
+    <div class="error-box" id="editDayError"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="editDayCloseBtn">Close</button>
+      <button class="btn btn-primary" id="addMoreWordsBtn">Add words (AI)</button>
+    </div>
+
+    <div class="loading-panel hidden" id="editLoadingPanel">
+      <div class="spinner"></div>
+      <div class="loading-text">AI is preparing exercises for your new words...</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT SINGLE WORD -->
+<div class="modal-overlay hidden" id="editWordModal">
+  <div class="modal-sheet">
+    <div class="modal-title">Edit word</div>
+    <div class="field"><label>English word</label><input type="text" id="ewEn"></div>
+    <div class="field"><label>Pronunciation (IPA)</label><input type="text" id="ewIpa"></div>
+    <div class="field"><label>Part of speech</label><input type="text" id="ewPos"></div>
+    <div class="field"><label>Uzbek meaning</label><input type="text" id="ewUz"></div>
+    <div class="field"><label>Definition</label><textarea id="ewDef" rows="2"></textarea></div>
+    <div class="field"><label>Gap-fill sentence (blank = ____)</label><textarea id="ewGapfill" rows="2"></textarea></div>
+    <div class="error-box" id="editWordError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="editWordCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="editWordSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD WORDS -->
+<div class="modal-overlay hidden" id="addWordsModal">
+  <div class="modal-sheet">
+    <div class="modal-title" id="modalTitle">Add your words — Day 1</div>
+    <div class="modal-sub">Write one word or phrase per line. AI will automatically generate pronunciation, meaning, definition, IELTS examples, and a gap-fill exercise.</div>
+    <textarea id="wordsInput" placeholder="canoe&#10;fertile&#10;shelter&#10;in search of&#10;..."></textarea>
+    <div class="error-box" id="modalError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="modalSubmitBtn">Generate with AI</button>
+    </div>
+    <div class="loading-panel hidden" id="loadingPanel">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">AI is preparing exercises for your words...<br>This can take 20–40 seconds.</div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/decor.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
