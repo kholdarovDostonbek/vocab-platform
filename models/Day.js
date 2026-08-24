@@ -10,6 +10,13 @@ const gapfillSchema = new mongoose.Schema({
   answer: String
 }, { _id: false });
 
+const statsSchema = new mongoose.Schema({
+  attempts: { type: Number, default: 0 },
+  correct: { type: Number, default: 0 },
+  lastResult: { type: String, default: null },       // 'correct' | 'wrong'
+  lastPracticedAt: { type: String, default: null }
+}, { _id: false });
+
 const wordSchema = new mongoose.Schema({
   id: { type: String, required: true },
   en: String,
@@ -19,7 +26,8 @@ const wordSchema = new mongoose.Schema({
   def: String,
   ielts1: exampleSchema,
   ielts2: exampleSchema,
-  gapfill: gapfillSchema
+  gapfill: gapfillSchema,
+  stats: { type: statsSchema, default: () => ({}) }
 }, { _id: false });
 
 const daySchema = new mongoose.Schema({

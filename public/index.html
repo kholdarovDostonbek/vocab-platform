@@ -80,10 +80,11 @@
   <!-- DASHBOARD SCREEN -->
   <div class="screen hidden" id="dashScreen">
     <div class="dash-head">
-      <div class="dash-title">Your days</div>
+      <div class="dash-title" id="dashGreeting">Hello</div>
       <div class="dash-sub">Add your own words for each day — AI generates the exercises automatically.</div>
     </div>
     <div class="overall-stats hidden" id="overallStats"></div>
+    <div class="review-banner hidden" id="reviewBanner"></div>
     <div class="day-list" id="dayList"></div>
     <div class="add-day-btn" id="addDayBtn">
       <span class="plus">+</span>
@@ -91,17 +92,28 @@
     </div>
   </div>
 
-  <!-- DAY MENU SCREEN (4 exercises) -->
+  <!-- DAY MENU SCREEN (Words / Practice / Review / Progress) -->
   <div class="screen hidden" id="dayMenuScreen">
     <div class="back-row"><button class="back-btn" id="dayMenuBackBtn">← Back to days</button></div>
     <div class="dash-head dash-head-row">
       <div>
         <div class="dash-title" id="dayMenuTitle">Day 1</div>
-        <div class="dash-sub">Pick any exercise, in any order.</div>
+        <div class="dash-sub" id="dayMenuSub">Pick any exercise, in any order.</div>
       </div>
       <button class="icon-btn" id="editDayBtn" title="Edit">✎</button>
     </div>
-    <div class="day-list" id="stageList"></div>
+
+    <div class="tab-bar" id="dayTabBar">
+      <button class="tab-btn" data-tab="words">Words</button>
+      <button class="tab-btn active" data-tab="practice">Practice</button>
+      <button class="tab-btn" data-tab="review">Review</button>
+      <button class="tab-btn" data-tab="progress">Progress</button>
+    </div>
+
+    <div class="tab-panel hidden" id="tabWords"></div>
+    <div class="tab-panel" id="tabPractice"><div class="day-list" id="stageList"></div></div>
+    <div class="tab-panel hidden" id="tabReview"></div>
+    <div class="tab-panel hidden" id="tabProgress"></div>
   </div>
 
   <!-- EXERCISE SCREEN -->
@@ -210,8 +222,14 @@
     </div>
 
     <div class="loading-panel hidden" id="editLoadingPanel">
-      <div class="spinner"></div>
-      <div class="loading-text">AI is preparing exercises for your new words...</div>
+      <div class="loading-title">Generating your new words...</div>
+      <div class="loading-checklist" id="editLoadingChecklist">
+        <div class="loading-step" data-step="0"><span class="step-icon">○</span><span class="step-label">Processing words</span></div>
+        <div class="loading-step" data-step="1"><span class="step-icon">○</span><span class="step-label">Generating definitions</span></div>
+        <div class="loading-step" data-step="2"><span class="step-icon">○</span><span class="step-label">Creating IELTS examples</span></div>
+        <div class="loading-step" data-step="3"><span class="step-icon">○</span><span class="step-label">Creating exercises</span></div>
+      </div>
+      <div class="loading-eta">Estimated time: ~25 sec</div>
     </div>
   </div>
 </div>
@@ -246,8 +264,14 @@
       <button class="btn btn-primary" id="modalSubmitBtn">Generate with AI</button>
     </div>
     <div class="loading-panel hidden" id="loadingPanel">
-      <div class="spinner"></div>
-      <div class="loading-text" id="loadingText">AI is preparing exercises for your words...<br>This can take 20–40 seconds.</div>
+      <div class="loading-title">Generating your vocabulary...</div>
+      <div class="loading-checklist" id="loadingChecklist">
+        <div class="loading-step" data-step="0"><span class="step-icon">○</span><span class="step-label">Processing words</span></div>
+        <div class="loading-step" data-step="1"><span class="step-icon">○</span><span class="step-label">Generating definitions</span></div>
+        <div class="loading-step" data-step="2"><span class="step-icon">○</span><span class="step-label">Creating IELTS examples</span></div>
+        <div class="loading-step" data-step="3"><span class="step-icon">○</span><span class="step-label">Creating exercises</span></div>
+      </div>
+      <div class="loading-eta" id="loadingEta">Estimated time: ~25 sec</div>
     </div>
   </div>
 </div>

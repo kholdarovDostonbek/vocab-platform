@@ -172,6 +172,22 @@ body{
   background:var(--surface-2); color:var(--ink-soft); font-size:14px; transition:background .15s, color .15s;
 }
 .day-card:hover .day-card-arrow{ background:var(--mint); color:var(--green); }
+.day-card-arrow.done{ background:var(--mint); color:var(--green); }
+
+.review-banner{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:linear-gradient(120deg, #FFF4E0, #FFE9C7);
+  border:1px solid #F3D48E; border-radius:16px; padding:14px 18px; cursor:pointer;
+  transition:transform .1s, box-shadow .15s;
+}
+.review-banner:hover{ box-shadow:var(--shadow-md); transform:translateY(-1px); }
+.review-banner:active{ transform:scale(0.98); }
+.review-banner-title{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:15px; color:#7A4E0A; }
+.review-banner-sub{ font-family:'Inter',sans-serif; font-weight:500; font-size:12px; color:#93650F; margin-top:2px; }
+.review-banner-arrow{
+  width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.6); color:#7A4E0A;
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+}
 
 /* Featured "continue" day — most recent day, styled like a bold CTA */
 .day-card.featured{
@@ -230,14 +246,26 @@ body{
 .modal-actions .btn{ flex:1; }
 
 .loading-panel{
-  display:flex; flex-direction:column; align-items:center; gap:14px; padding:30px 10px;
+  display:flex; flex-direction:column; align-items:stretch; gap:14px; padding:22px 6px 8px;
 }
-.spinner{
-  width:38px; height:38px; border-radius:50%; border:3px solid var(--line);
-  border-top-color:var(--green-bright); animation:spin 0.8s linear infinite;
+.loading-title{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:15px; color:var(--ink); text-align:center; }
+.loading-checklist{ display:flex; flex-direction:column; gap:11px; }
+.loading-step{
+  display:flex; align-items:center; gap:10px; font-family:'Inter',sans-serif; font-size:13.5px;
+  color:var(--text-soft); transition:color .2s;
 }
-@keyframes spin{ to{ transform:rotate(360deg); } }
-.loading-text{ font-family:'Inter',sans-serif; font-weight:500; font-size:12.5px; color:var(--text-soft); text-align:center; line-height:1.6; }
+.loading-step .step-icon{
+  width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:12px; flex-shrink:0; border:1.5px solid var(--line); color:var(--text-soft); transition:all .2s;
+}
+.loading-step.active{ color:var(--ink); font-weight:600; }
+.loading-step.active .step-icon{
+  border-color:var(--green-bright); color:var(--green-bright); animation:pulse-step 1s infinite ease-in-out;
+}
+.loading-step.done{ color:var(--ink); }
+.loading-step.done .step-icon{ border-color:var(--green-bright); background:var(--green-bright); color:#fff; }
+@keyframes pulse-step{ 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
+.loading-eta{ font-family:'Inter',sans-serif; font-size:11.5px; color:var(--text-soft); text-align:center; opacity:0.8; }
 
 /* ---------- DAY MENU / EXERCISE ---------- */
 .back-row{ margin-bottom:2px; }
@@ -246,6 +274,38 @@ body{
   font-size:12.5px; cursor:pointer; padding:6px 0;
 }
 .back-btn:hover{ color:var(--green); }
+
+.tab-bar{
+  display:flex; gap:6px; background:var(--surface-2); border-radius:14px; padding:4px;
+}
+.tab-btn{
+  flex:1; border:none; background:transparent; border-radius:11px; padding:9px 6px;
+  font-family:'Inter',sans-serif; font-weight:700; font-size:12.5px; color:var(--text-soft); cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.tab-btn.active{ background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); }
+.tab-btn:hover:not(.active){ color:var(--ink); }
+.tab-panel.hidden{ display:none; }
+
+.words-summary{ display:flex; flex-wrap:wrap; gap:7px; }
+.word-chip{
+  background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:6px 13px;
+  font-family:'Inter',sans-serif; font-weight:600; font-size:12.5px; color:var(--ink);
+}
+.word-chip .chip-uz{ color:var(--text-soft); font-weight:500; margin-left:4px; }
+.manage-words-btn{ margin-top:14px; }
+
+.progress-table{ display:flex; flex-direction:column; gap:6px; }
+.progress-row-item{
+  display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:10px;
+  background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 14px;
+}
+.progress-row-item .pw-word{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:13.5px; }
+.progress-row-item .pw-ratio{ font-family:'Inter',sans-serif; font-weight:700; font-size:12px; color:var(--text-soft); }
+.progress-row-item .pw-badge{ font-family:'Inter',sans-serif; font-weight:700; font-size:10.5px; padding:4px 10px; border-radius:20px; white-space:nowrap; }
+.pw-badge.learned{ background:var(--mint); color:var(--mint-ink); }
+.pw-badge.review{ background:var(--coral-bg); color:var(--coral-ink); }
+.pw-badge.new{ background:var(--surface-2); color:var(--text-soft); }
 
 .stage-card{
   background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:16px 18px;
@@ -267,18 +327,18 @@ body{
 
 .stage-label{ font-family:'Inter',sans-serif; font-weight:700; font-size:11.5px; color:var(--green); text-align:center; letter-spacing:0.3px; }
 
-.card-area{ flex:1; display:flex; flex-direction:column; }
+.card-area{ flex:0 0 auto; display:flex; flex-direction:column; }
 .word-card{
-  background:rgba(255,255,255,0.46);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
-  backdrop-filter:blur(22px) saturate(180%);
-  color:var(--ink); border:1px solid rgba(255,255,255,0.65); border-radius:22px; padding:28px 24px; flex:1;
-  display:flex; flex-direction:column; justify-content:center; gap:14px;
-  box-shadow:var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.7);
-  min-height:260px;
+  background:rgba(255,255,255,0.36);
+  -webkit-backdrop-filter:blur(30px) saturate(200%);
+  backdrop-filter:blur(30px) saturate(200%);
+  color:var(--ink); border:1px solid rgba(255,255,255,0.7); border-radius:20px; padding:20px 20px;
+  display:flex; flex-direction:column; justify-content:center; gap:10px;
+  box-shadow:0 10px 30px rgba(21,38,35,0.10), inset 0 1px 0 rgba(255,255,255,0.75);
+  min-height:auto;
 }
 .word-en-row{ display:flex; align-items:center; gap:10px; }
-.word-en{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:32px; letter-spacing:-0.5px; }
+.word-en{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:26px; letter-spacing:-0.4px; }
 .word-ipa{ font-family:'Inter',sans-serif; font-size:14px; color:var(--text-soft); font-style:italic; }
 .word-pos{ display:inline-block; font-family:'Inter',sans-serif; font-weight:700; font-size:10px; text-transform:uppercase; letter-spacing:0.6px; background:var(--mint); color:var(--mint-ink); padding:4px 11px; border-radius:20px; width:fit-content; }
 .word-def{ font-size:14.5px; line-height:1.6; color:var(--ink); }
@@ -489,3 +549,97 @@ body{
 @media (max-width:400px){
   .word-en{ font-size:26px; }
 }
+
+/* ============================================================
+   ANIMATIONS & CELEBRATIONS
+   ============================================================ */
+
+/* Cards fade + slide up softly whenever they render */
+@keyframes cardEnter{
+  from{ opacity:0; transform:translateY(10px) scale(0.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+.word-card, .summary{ animation:cardEnter .38s cubic-bezier(.2,.8,.3,1) both; }
+
+/* Answer reveal slides in rather than popping */
+@keyframes revealIn{
+  from{ opacity:0; transform:translateY(6px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+.answer-box{ animation:revealIn .3s ease both; }
+
+/* Streak flame flickers gently — feels alive without being distracting */
+@keyframes flicker{
+  0%, 100%{ transform:scale(1) rotate(-1deg); filter:brightness(1); }
+  25%{ transform:scale(1.06) rotate(1deg); filter:brightness(1.15); }
+  50%{ transform:scale(0.98) rotate(-1deg); filter:brightness(0.95); }
+  75%{ transform:scale(1.04) rotate(1deg); filter:brightness(1.1); }
+}
+.overall-stat:first-child .num{ display:inline-block; }
+.overall-stat:first-child .num::first-letter{ }
+.flame-icon{ display:inline-block; animation:flicker 2.4s ease-in-out infinite; transform-origin:center bottom; }
+
+/* Today's Review banner breathes gently to invite a click */
+@keyframes bannerGlow{
+  0%, 100%{ box-shadow:0 0 0 0 rgba(243,180,60,0.0); }
+  50%{ box-shadow:0 6px 24px 0 rgba(243,180,60,0.35); }
+}
+.review-banner{ animation:bannerGlow 2.6s ease-in-out infinite; }
+
+/* Day card checkmark pops when a day is fully learned */
+@keyframes badgePop{
+  0%{ transform:scale(0.4); opacity:0; }
+  60%{ transform:scale(1.15); opacity:1; }
+  100%{ transform:scale(1); }
+}
+.day-card-arrow.done{ animation:badgePop .4s cubic-bezier(.34,1.56,.64,1) both; }
+
+/* Loading checklist: each step "pops" the moment it's marked done */
+@keyframes stepPop{
+  0%{ transform:scale(0.5); }
+  60%{ transform:scale(1.25); }
+  100%{ transform:scale(1); }
+}
+.loading-step.done .step-icon{ animation:stepPop .35s cubic-bezier(.34,1.56,.64,1) both; }
+
+/* Success sticker — a friendly bouncing badge shown on perfect scores / completions */
+@keyframes stickerBounce{
+  0%{ transform:scale(0) rotate(-15deg); opacity:0; }
+  55%{ transform:scale(1.2) rotate(6deg); opacity:1; }
+  75%{ transform:scale(0.92) rotate(-3deg); }
+  100%{ transform:scale(1) rotate(0deg); }
+}
+.success-sticker{
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:34px; margin-bottom:6px; animation:stickerBounce .55s cubic-bezier(.34,1.56,.64,1) both;
+}
+.summary h2{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+
+/* Confetti burst — lightweight, pure CSS, spawned/removed by JS */
+.confetti-layer{
+  position:fixed; inset:0; pointer-events:none; z-index:200; overflow:hidden;
+}
+.confetti-piece{
+  position:absolute; top:-12px; width:8px; height:14px; border-radius:2px; opacity:0.95;
+  animation:confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+  100%{ transform:translateY(105vh) rotate(540deg); opacity:0.9; }
+}
+
+/* Wrong-answer shake, correct-answer pop — used on the exercise card container */
+@keyframes shakeX{
+  0%, 100%{ transform:translateX(0); }
+  20%{ transform:translateX(-6px); }
+  40%{ transform:translateX(5px); }
+  60%{ transform:translateX(-4px); }
+  80%{ transform:translateX(3px); }
+}
+@keyframes popCorrect{
+  0%{ transform:scale(1); }
+  40%{ transform:scale(1.03); }
+  100%{ transform:scale(1); }
+}
+.shake-wrong{ animation:shakeX .4s ease both; }
+.pop-correct{ animation:popCorrect .3s ease both; }

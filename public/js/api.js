@@ -49,6 +49,8 @@ const API = (() => {
     addWordsToDay: (dayNumber, words) => request(`/days/${dayNumber}/words`, { method: 'POST', body: { words } }),
     updateWord: (dayNumber, wordId, updates) => request(`/days/${dayNumber}/words/${wordId}`, { method: 'PUT', body: updates }),
     deleteWord: (dayNumber, wordId) => request(`/days/${dayNumber}/words/${wordId}`, { method: 'DELETE' }),
+    recordResult: (dayNumber, wordId, correct) => request(`/days/${dayNumber}/words/${wordId}/result`, { method: 'POST', body: { correct } }),
+    reviewQueue: () => request('/days/review/queue'),
     evaluate: (word, correctDef, userAnswer) => request('/days/evaluate', { method: 'POST', body: { word, correctDef, userAnswer } })
   };
 })();
